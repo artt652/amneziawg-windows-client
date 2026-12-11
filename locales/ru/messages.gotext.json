@@ -1912,6 +1912,59 @@
                     "expr": "hf"
                 }
             ]
+        },
+        {
+            "id": "wg-obfuscator:",
+            "message": "wg-obfuscator:",
+            "translation": "wg-obfuscator:"
+        },
+        {
+            "id": "masking {Masking}, max dummy {MaxDummy}",
+            "message": "masking {Masking}, max dummy {MaxDummy}",
+            "translation": "маскировка {Masking}, max dummy {MaxDummy}",
+            "placeholders": [
+                {
+                    "id": "Masking",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "masking"
+                },
+                {
+                    "id": "MaxDummy",
+                    "string": "%[2]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 2,
+                    "expr": "maxDummy"
+                }
+            ]
+        },
+        {
+            "id": "Invalid obfuscator key",
+            "message": "Invalid obfuscator key",
+            "translation": "Неверный ключ обфускатора"
+        },
+        {
+            "id": "Obfuscator masking must be NONE, STUN or AUTO",
+            "message": "Obfuscator masking must be NONE, STUN or AUTO",
+            "translation": "Маскировка обфускатора должна быть NONE, STUN или AUTO"
+        },
+        {
+            "id": "Obfuscator max dummy must be between 0 and 1024",
+            "message": "Obfuscator max dummy must be between 0 and 1024",
+            "translation": "Max dummy обфускатора должен быть от 0 до 1024"
+        },
+        {
+            "id": "ObfuscatorKey cannot be combined with AmneziaWG obfuscation (Jc, S1-S4, H1-H4, I1-I5)",
+            "message": "ObfuscatorKey cannot be combined with AmneziaWG obfuscation (Jc, S1-S4, H1-H4, I1-I5)",
+            "translation": "ObfuscatorKey нельзя совмещать с обфускацией AmneziaWG (Jc, S1-S4, H1-H4, I1-I5)"
+        },
+        {
+            "id": "Unknown config section",
+            "message": "Unknown config section",
+            "translation": "Неизвестная секция конфигурации"
         }
     ]
 }

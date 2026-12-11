@@ -61,6 +61,7 @@ type interfaceView struct {
 	maxHandshakeAttempts   *labelTextLine
 	randomTrailers         *labelTextLine
 	disableCookies         *labelTextLine
+	obfuscator             *labelTextLine
 	toggleActive           *toggleActiveLine
 	lines                  []widgetsLine
 }
@@ -327,6 +328,7 @@ func newInterfaceView(parent walk.Container) (*interfaceView, error) {
 		{l18n.Sprintf("Max handshake attempts:"), &iv.maxHandshakeAttempts},
 		{l18n.Sprintf("Random trailers:"), &iv.randomTrailers},
 		{l18n.Sprintf("Disable cookies:"), &iv.disableCookies},
+		{l18n.Sprintf("wg-obfuscator:"), &iv.obfuscator},
 	}
 	if iv.lines, err = createLabelTextLines(items, parent, &disposables); err != nil {
 		return nil, err
@@ -510,6 +512,21 @@ func (iv *interfaceView) apply(c *conf.Interface) {
 		iv.disableCookies.show(c.DisableCookies)
 	} else {
 		iv.disableCookies.hide()
+	}
+
+	if len(c.ObfuscatorKey) > 0 {
+		// The key is a secret: show only the mode.
+		masking := c.ObfuscatorMasking
+		if masking == "" {
+			masking = "NONE"
+		}
+		maxDummy := c.ObfuscatorMaxDummy
+		if maxDummy == "" {
+			maxDummy = "4"
+		}
+		iv.obfuscator.show(l18n.Sprintf("masking %s, max dummy %s", masking, maxDummy))
+	} else {
+		iv.obfuscator.hide()
 	}
 }
 

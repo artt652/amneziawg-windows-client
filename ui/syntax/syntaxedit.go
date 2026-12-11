@@ -135,6 +135,9 @@ var stylemap = map[highlight]spanStyle{
 	highlightMaxHandshakeAttempts:   {color: win.RGB(0x1C, 0x00, 0xCF)},
 	highlightRandomTrailers:         {color: win.RGB(0x64, 0x38, 0x20)},
 	highlightDisableCookies:         {color: win.RGB(0x64, 0x38, 0x20)},
+	highlightObfuscatorKey:          {color: win.RGB(0x9B, 0x23, 0x93)},
+	highlightObfuscatorMasking:      {color: win.RGB(0x64, 0x38, 0x20)},
+	highlightObfuscatorMaxDummy:     {color: win.RGB(0x1C, 0x00, 0xCF)},
 	highlightWarning:                {color: win.RGB(0xC4, 0x1A, 0x16), effects: win.CFE_UNDERLINE},
 	highlightError:                  {color: win.RGB(0xC4, 0x1A, 0x16), effects: win.CFE_UNDERLINE},
 }
