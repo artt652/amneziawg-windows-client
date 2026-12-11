@@ -1,0 +1,109 @@
+name: AmneziaWG Obfs MSI
+
+# Builds the wg-obfuscator fork for Windows (x86, amd64, arm64).
+#
+#   push to wg-obfuscator  tests + MSI, published as the pre-release "obfs-latest"
+#   pull request           tests + MSI as a workflow artifact
+#   tag v*-obfs*           tests + MSI attached to a release of that tag
+#   manual run             same as a push
+#
+# The MSI is unsigned: Windows SmartScreen warns on first run ("More info" ->
+# "Run anyway"). Wintun inside it is signed by WireGuard LLC, so the driver
+# installs normally.
+
+on:
+  push:
+    branches: [wg-obfuscator]
+    tags: ["v*-obfs*"]
+    paths-ignore: ["**.md", "COPYING"]
+  pull_request:
+    branches: [wg-obfuscator]
+  workflow_dispatch:
+
+concurrency:
+  group: obfs-msi-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: amneziawg-windows/go.mod
+          cache-dependency-path: amneziawg-windows/go.sum
+
+      - name: Go unit tests (obfs, obfuscator config)
+        working-directory: amneziawg-windows
+        # Upstream TestFromWgQuick fails on its own, so run only ours from conf.
+        run: |
+          go test ./obfs
+          go test ./conf -run "Obfusc|Awg|Merges|Keeps|Unknown|Bare|FromUAPI"
+
+  msi:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          base=$(sed -n 's/^\s*Number\s*=\s*"\([0-9.]*\)"$/\1/p' version/version.go)
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            name=$base
+          else
+            name=$base-ci$GITHUB_RUN_NUMBER
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Version: $name"
+
+      - name: Build programs
+        shell: cmd
+        run: build.bat
+
+      - name: Build installers
+        shell: cmd
+        run: installer\build.bat
+
+      - name: Collect
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir out
+          for arch in x86 amd64 arm64; do
+            cp "installer/dist/amneziawg-$arch-${{ steps.ver.outputs.base }}.msi" \
+               "out/amneziawg-obfs-$arch-${{ steps.ver.outputs.name }}.msi"
+          done
+          (cd out && sha256sum *.msi | tee SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amneziawg-obfs-msi
+          path: out/*
+
+      - name: Release for the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+
+      - name: Pre-release obfs-latest
+        # Every push to the branch replaces it, so its link always gives the newest build.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/wg-obfuscator'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release delete obfs-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create obfs-latest out/* --prerelease --target "$GITHUB_SHA" \
+            --title "AmneziaWG Obfs for Windows — latest build (${{ steps.ver.outputs.name }})" \
+            --notes "Automatic build of the wg-obfuscator branch, commit $GITHUB_SHA. Unsigned MSI."

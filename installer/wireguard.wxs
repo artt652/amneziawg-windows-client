@@ -25,7 +25,7 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
 	<Product
 		Id="*"
-		Name="AmneziaWG"
+		Name="AmneziaWG (wg-obfuscator)"
 		Language="1033"
 		Version="$(var.WIREGUARD_VERSION)"
 		Manufacturer="Amnezia"

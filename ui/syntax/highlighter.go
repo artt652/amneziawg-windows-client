@@ -58,6 +58,9 @@ const (
 	highlightMaxHandshakeAttempts
 	highlightRandomTrailers
 	highlightDisableCookies
+	highlightObfuscatorKey
+	highlightObfuscatorMasking
+	highlightObfuscatorMaxDummy
 	highlightWarning
 	highlightError
 )
@@ -308,6 +311,23 @@ func (s stringSpan) isValidOnOff() bool {
 	return s.isSame("on") || s.isSame("off") || s.isSame("0") || s.isSame("1")
 }
 
+// wg-obfuscator key: 1..255 bytes, no '=' (the UAPI separator).
+func (s stringSpan) isValidObfuscatorKey() bool {
+	if s.len == 0 || s.len > 255 {
+		return false
+	}
+	for i := 0; i < s.len; i++ {
+		if *s.at(i) == '=' {
+			return false
+		}
+	}
+	return true
+}
+
+func (s stringSpan) isValidObfuscatorMasking() bool {
+	return s.isCaselessSame("NONE") || s.isCaselessSame("STUN") || s.isCaselessSame("AUTO")
+}
+
 func (s stringSpan) isValidPrePostUpDown() bool {
 	return s.len != 0
 }
@@ -456,6 +476,9 @@ const (
 	fieldMaxHandshakeAttempts
 	fieldRandomTrailers
 	fieldDisableCookies
+	fieldObfuscatorKey
+	fieldObfuscatorMasking
+	fieldObfuscatorMaxDummy
 	fieldPeerSection
 	fieldPublicKey
 	fieldPresharedKey
@@ -557,6 +580,12 @@ func (s stringSpan) field() field {
 		return fieldRandomTrailers
 	case s.isCaselessSame("DisableCookies"):
 		return fieldDisableCookies
+	case s.isCaselessSame("ObfuscatorKey"):
+		return fieldObfuscatorKey
+	case s.isCaselessSame("ObfuscatorMasking"):
+		return fieldObfuscatorMasking
+	case s.isCaselessSame("ObfuscatorMaxDummy"):
+		return fieldObfuscatorMaxDummy
 	}
 	return fieldInvalid
 }
@@ -727,6 +756,12 @@ func (hsa *highlightSpanArray) highlightValue(parent, s stringSpan, section fiel
 		hsa.append(parent.s, s, validateHighlight(s.isValidOnOff(), highlightRandomTrailers))
 	case fieldDisableCookies:
 		hsa.append(parent.s, s, validateHighlight(s.isValidOnOff(), highlightDisableCookies))
+	case fieldObfuscatorKey:
+		hsa.append(parent.s, s, validateHighlight(s.isValidObfuscatorKey(), highlightObfuscatorKey))
+	case fieldObfuscatorMasking:
+		hsa.append(parent.s, s, validateHighlight(s.isValidObfuscatorMasking(), highlightObfuscatorMasking))
+	case fieldObfuscatorMaxDummy:
+		hsa.append(parent.s, s, validateHighlight(s.isValidUint(false, 0, 1024), highlightObfuscatorMaxDummy))
 	default:
 		hsa.append(parent.s, s, highlightError)
 	}
