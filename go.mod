@@ -12,7 +12,7 @@ require (
 )
 
 require (
-	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814
+	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20261221
 	github.com/amnezia-vpn/amneziawg-windows/v3 v3.1.20260814
 	golang.org/x/mod v0.28.0 // indirect
 	golang.org/x/net v0.44.0 // indirect
@@ -25,5 +25,5 @@ replace (
 	github.com/lxn/win => golang.zx2c4.com/wireguard/windows v0.0.0-20210224134948-620c54ef6199
 )
 
-// Library fork with the built-in wg-obfuscator client (upstream amnezia-vpn/amneziawg-windows e90531d).
+// Library fork with the built-in wg-obfuscator client (upstream amnezia-vpn/amneziawg-windows e90531d, amneziawg-go bumped to v3.1.20261221).
 replace github.com/amnezia-vpn/amneziawg-windows/v3 => ./amneziawg-windows
